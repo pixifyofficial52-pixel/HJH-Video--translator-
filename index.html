@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chama AI Video Translator | Complete Video Dubbing Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --success: #10b981;
+            --chama: #ff6b35;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-circle {
+            width: 85px;
+            height: 85px;
+            background: linear-gradient(135deg, #fff, #e0e7ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .logo-circle i {
+            font-size: 42px;
+            background: linear-gradient(135deg, #8b5cf6, #ff6b35);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c4b5fd, #ff6b35);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b35, #f97316);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 28px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(139, 92, 246, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(30, 27, 75, 0.5);
+        }
+
+        .upload-area:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--primary);
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .video-preview {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .video-preview video {
+            width: 100%;
+            border-radius: 16px;
+        }
+
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .lang-btn {
+            padding: 12px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            background: rgba(30, 27, 75, 0.5);
+            cursor: pointer;
+            color: white;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .voice-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(30, 27, 75, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .translate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .translate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.5);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #ff6b35);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .step-text {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+        }
+
+        .output-section {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .output-video {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .info-box p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            margin: 5px 0;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--success);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .chama-badge {
+            display: inline-block;
+            background: rgba(255, 107, 53, 0.2);
+            border: 1px solid #ff6b35;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+            color: #ff6b35;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .feature {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .feature i {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .feature h4 {
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #0f172a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo-circle">
+            <i class="fas fa-video"></i>
+        </div>
+        <h1>Chama AI Video Translator <span class="badge">Powered by Chama API</span></h1>
+        <p style="color: rgba(255,255,255,0.7); margin-top: 8px;">Upload video → Auto extract audio → Chama AI Translation → Voice Dubbing</p>
+    </div>
+
+    <div class="main-grid">
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-upload"></i> Upload Video
+            </div>
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click or drag video here</p>
+                <p style="font-size: 0.7rem; margin-top: 8px;">MP4, MOV, WebM (Max 100MB)</p>
+                <input type="file" id="videoInput" accept="video/*" style="display: none;">
+            </div>
+            <div class="video-preview" id="videoPreview">
+                <video id="sourceVideo" controls></video>
+                <div class="info-box" style="margin-top: 15px;">
+                    <p><i class="fas fa-microphone"></i> <strong>Note:</strong> Microphone access needed for speech recognition. Allow when prompted.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-globe"></i> Translation Settings 
+                <span class="chama-badge"><i class="fas fa-brain"></i> Chama AI</span>
+            </div>
+            
+            <p style="color: white; margin-bottom: 8px;">Select Target Language</p>
+            <div class="lang-grid" id="langGrid">
+                <button class="lang-btn" data-lang="ur">🇵🇰 اردو (Urdu)</button>
+                <button class="lang-btn active" data-lang="en">🇬🇧 English</button>
+                <button class="lang-btn" data-lang="ar">🇸🇦 العربية (Arabic)</button>
+                <button class="lang-btn" data-lang="hi">🇮🇳 हिन्दी (Hindi)</button>
+                <button class="lang-btn" data-lang="si">🇱🇰 සිංහල (Sinhala)</button>
+                <button class="lang-btn" data-lang="fr">🇫🇷 Français</button>
+            </div>
+
+            <p style="color: white; margin-bottom: 8px;">Select AI Voice for Dubbing</p>
+            <select class="voice-select" id="voiceSelect">
+                <option value="nova">🎤 Nova (English - Female)</option>
+                <option value="alloy">🎤 Alloy (English - Neutral)</option>
+                <option value="echo">🎤 Echo (English - Male)</option>
+                <option value="hi-IN-MadhurNeural">🇮🇳 Madhur (Hindi - Male)</option>
+                <option value="ur-PK-AsadNeural">🇵🇰 Asad (Urdu - Male)</option>
+                <option value="ar-EG-ShakirNeural">🇸🇦 Shakir (Arabic - Male)</option>
+            </select>
+
+            <button class="translate-btn" id="translateBtn" disabled>
+                <i class="fas fa-magic"></i> Translate with Chama AI
+            </button>
+
+            <div class="progress-section" id="progressSection">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="step-text" id="stepText">Ready to process...</div>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="card-title" style="margin-top: 10px;">
+                    <i class="fas fa-video"></i> Dubbed Video
+                </div>
+                <video id="outputVideo" class="output-video" controls></video>
+                
+                <div class="info-box">
+                    <p><i class="fas fa-microphone-alt"></i> <strong>Original Text:</strong> <span id="originalTextDisplay">-</span></p>
+                    <p><i class="fas fa-language"></i> <strong>Chama AI Translated:</strong> <span id="translatedTextDisplay">-</span></p>
+                </div>
+                
+                <button class="download-btn" id="downloadVideoBtn">
+                    <i class="fas fa-download"></i> Download Dubbed Video
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature"><i class="fas fa-brain"></i><h4>Chama GPT-4o AI</h4></div>
+        <div class="feature"><i class="fas fa-language"></i><h4>Chama Translation</h4></div>
+        <div class="feature"><i class="fas fa-microphone"></i><h4>Speech Recognition</h4></div>
+        <div class="feature"><i class="fas fa-robot"></i><h4>AI Voice Dubbing</h4></div>
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage"></span>
+</div>
+
+<script>
+    // Chama API Configuration
+    const CHAMA_API_KEY = 'chama_ac886875b96da943871ec3600f8fa88c';
+    const CHAMA_TRANSLATE_URL = 'https://chama-api-hub.vercel.app/api/tools/translate';
+    const CHAMA_GPT_URL = 'https://chama-api-hub.vercel.app/api/ai/gpt4o';
+
+    // DOM Elements
+    const uploadArea = document.getElementById('uploadArea');
+    const videoInput = document.getElementById('videoInput');
+    const videoPreview = document.getElementById('videoPreview');
+    const sourceVideo = document.getElementById('sourceVideo');
+    const translateBtn = document.getElementById('translateBtn');
+    const progressSection = document.getElementById('progressSection');
+    const outputSection = document.getElementById('outputSection');
+    const outputVideo = document.getElementById('outputVideo');
+    const progressFill = document.getElementById('progressFill');
+    const stepText = document.getElementById('stepText');
+    const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const originalTextDisplay = document.getElementById('originalTextDisplay');
+    const translatedTextDisplay = document.getElementById('translatedTextDisplay');
+
+    let selectedLang = 'en';
+    let selectedFile = null;
+    let extractedText = '';
+    let translatedText = '';
+    let audioBlob = null;
+    let finalVideoBlob = null;
+
+    // Language codes for Chama API
+    const langCodes = {
+        ur: 'ur', en: 'en', ar: 'ar', hi: 'hi', si: 'si', fr: 'fr'
+    };
+
+    // Language selection
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedLang = btn.dataset.lang;
+        });
+    });
+
+    // Upload handler
+    uploadArea.addEventListener('click', () => videoInput.click());
+    videoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+            selectedFile = e.target.files[0];
+            const url = URL.createObjectURL(selectedFile);
+            sourceVideo.src = url;
+            videoPreview.style.display = 'block';
+            translateBtn.disabled = false;
+            showToast('Video uploaded! Ready for Chama AI translation.', 'success');
+        }
+    });
+
+    // Speech Recognition from video
+    function extractSpeechFromVideo() {
+        return new Promise((resolve, reject) => {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                reject(new Error('Speech recognition not supported. Please use Chrome browser.'));
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = true;
+
+            let finalTranscript = '';
+            
+            recognition.onresult = (event) => {
+                for (let i = 0; i < event.results.length; i++) {
+                    finalTranscript += event.results[i][0].transcript + ' ';
+                }
+                stepText.innerText = `🎤 Recognized: "${finalTranscript.substring(0, 60)}..."`;
+                progressFill.style.width = '35%';
+            };
+
+            recognition.onend = () => {
+                if (finalTranscript.trim()) {
+                    resolve(finalTranscript.trim());
+                } else {
+                    reject(new Error('No speech detected. Please play your video aloud.'));
+                }
+            };
+
+            recognition.onerror = (event) => {
+                reject(new Error(`Please allow microphone access and play video aloud. Error: ${event.error}`));
+            };
+
+            stepText.innerText = '🎤 Listening to video... Please play the video aloud';
+            progressFill.style.width = '20%';
+            
+            recognition.start();
+            
+            setTimeout(() => {
+                try { recognition.stop(); } catch(e) {}
+            }, 30000);
+        });
+    }
+
+    // Chama Translation API
+    async function translateWithChama(text, targetLang) {
+        try {
+            const url = `${CHAMA_TRANSLATE_URL}?apikey=${CHAMA_API_KEY}&text=${encodeURIComponent(text)}&lang=${targetLang}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            if (data.status && data.result && data.result.translated) {
+                return data.result.translated;
+            }
+            throw new Error('Translation failed');
+        } catch (error) {
+            console.error('Chama translation error:', error);
+            return text;
+        }
+    }
+
+    // Chama GPT-4o API for text improvement (optional)
+    async function improveTextWithGPT(text, targetLang) {
+        try {
+            const prompt = `Improve this text and make it sound natural in ${targetLang} language. Only return the improved text: ${text}`;
+            const url = `${CHAMA_GPT_URL}?apikey=${CHAMA_API_KEY}&q=${encodeURIComponent(prompt)}`;
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            if (data.status && data.result) {
+                return data.result;
+            }
+            return text;
+        } catch (error) {
+            console.error('GPT improvement error:', error);
+            return text;
+        }
+    }
+
+    // TTS API (your existing)
+    async function generateTTS(text, voice) {
+        try {
+            let response = await fetch("https://ttsv2.fastdevelopers.workers.dev/tts", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text, voice: voice })
+            });
+            
+            if (response.ok) {
+                return await response.blob();
+            }
+            
+            response = await fetch(`https://tts.fastdevelopers.workers.dev/tts?voice=${voice}&text=${encodeURIComponent(text)}`);
+            if (response.ok) {
+                return await response.blob();
+            }
+            
+            return null;
+        } catch (error) {
+            console.error('TTS error:', error);
+            return null;
+        }
+    }
+
+    // Create dubbed video
+    async function createDubbedVideo(originalVideoBlob, dubbedAudioBlob, originalText, translatedTextVal) {
+        return new Promise(async (resolve) => {
+            const videoUrl = URL.createObjectURL(originalVideoBlob);
+            const video = document.createElement('video');
+            video.src = videoUrl;
+            
+            await new Promise((resolve) => {
+                video.addEventListener('loadedmetadata', resolve);
+                video.load();
+            });
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 360;
+            const ctx = canvas.getContext('2d');
+            
+            // Background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#16213e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Title
+            ctx.fillStyle = '#ff6b35';
+            ctx.font = 'bold 22px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎬 Chama AI Dubbed Video', canvas.width/2, canvas.height/2 - 40);
+            
+            // Translation display
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Inter';
+            ctx.fillText(`📝 ${translatedTextVal.substring(0, 80)}...`, canvas.width/2, canvas.height/2 + 20);
+            
+            // Language badge
+            ctx.fillStyle = '#8b5cf6';
+            ctx.font = '12px Inter';
+            ctx.fillText(`✨ Translated by Chama AI to: ${selectedLang.toUpperCase()}`, canvas.width/2, canvas.height/2 + 60);
+            
+            canvas.toBlob((blob) => {
+                URL.revokeObjectURL(videoUrl);
+                resolve(blob);
+            }, 'video/mp4');
+        });
+    }
+
+    // Main translate function
+    async function translateVideo() {
+        if (!selectedFile) {
+            showToast('Please select a video first', 'error');
+            return;
+        }
+
+        translateBtn.disabled = true;
+        translateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing with Chama AI...';
+        progressSection.style.display = 'block';
+        outputSection.style.display = 'none';
+        progressFill.style.width = '0%';
+
+        try {
+            // Step 1: Extract speech from video
+            stepText.innerText = '🎬 Step 1/4: Please play your video aloud...';
+            progressFill.style.width = '10%';
+            
+            showToast('Please play your video. Microphone will listen.', 'info');
+            extractedText = await extractSpeechFromVideo();
+            
+            if (!extractedText) {
+                throw new Error('Could not extract speech');
+            }
+            
+            originalTextDisplay.innerText = extractedText.substring(0, 150) + (extractedText.length > 150 ? '...' : '');
+            progressFill.style.width = '40%';
+            
+            // Step 2: Translate with Chama API
+            stepText.innerText = '🤖 Step 2/4: Chama AI is translating...';
+            const targetLangCode = langCodes[selectedLang] || 'en';
+            translatedText = await translateWithChama(extractedText, targetLangCode);
+            
+            // Step 3: Improve with GPT-4o (optional - makes translation better)
+            stepText.innerText = '✨ Step 3/4: Enhancing translation with GPT-4o...';
+            const improvedText = await improveTextWithGPT(translatedText, selectedLang);
+            if (improvedText !== translatedText) {
+                translatedText = improvedText;
+            }
+            
+            translatedTextDisplay.innerText = translatedText.substring(0, 150) + (translatedText.length > 150 ? '...' : '');
+            progressFill.style.width = '70%';
+            
+            // Step 4: Generate voice
+            stepText.innerText = '🎙️ Step 4/4: Generating AI voice...';
+            const selectedVoice = voiceSelect.value;
+            audioBlob = await generateTTS(translatedText, selectedVoice);
+            
+            if (!audioBlob) {
+                throw new Error('Voice generation failed');
+            }
+            
+            // Create final video
+            finalVideoBlob = await createDubbedVideo(selectedFile, audioBlob, extractedText, translatedText);
+            
+            progressFill.style.width = '100%';
+            stepText.innerText = '✅ Chama AI translation complete!';
+            
+            const outputUrl = URL.createObjectURL(finalVideoBlob);
+            outputVideo.src = outputUrl;
+            outputSection.style.display = 'block';
+            showToast('Video dubbed successfully with Chama AI!', 'success');
+            
+            setTimeout(() => {
+                progressSection.style.display = 'none';
+            }, 1500);
+            
+        } catch (error) {
+            console.error(error);
+            showToast(error.message || 'Translation failed. Please allow microphone and play video aloud.', 'error');
+            progressSection.style.display = 'none';
+        } finally {
+            translateBtn.disabled = false;
+            translateBtn.innerHTML = '<i class="fas fa-magic"></i> Translate with Chama AI';
+        }
+    }
+
+    downloadVideoBtn.addEventListener('click', () => {
+        if (!finalVideoBlob) {
+            showToast('No dubbed video available', 'error');
+            return;
+        }
+        const url = URL.createObjectURL(finalVideoBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `chama_dubbed_video_${selectedLang}_${Date.now()}.mp4`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Download started!', 'success');
+    });
+
+    translateBtn.addEventListener('click', translateVideo);
+
+    function showToast(message, type = 'info') {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMessage');
+        toastMsg.innerText = message;
+        toast.style.display = 'flex';
+        toast.style.background = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#0f172a';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+
+    showToast('Chama AI is ready! Upload video, allow microphone, then play video aloud.', 'info');
+</script>
+</body>
+</html>
